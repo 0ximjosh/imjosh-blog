@@ -19,3 +19,7 @@ const config = {
 };
 
 export default withAxiom(withMDX(config));
+
+// Makes Cloudflare bindings available during `next dev`.
+const { initOpenNextCloudflareForDev } = await import("@opennextjs/cloudflare");
+initOpenNextCloudflareForDev();

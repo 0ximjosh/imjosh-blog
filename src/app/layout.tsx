@@ -1,5 +1,4 @@
 import "~/styles/globals.css";
-import { Analytics } from "@vercel/analytics/react";
 import clsx from "clsx";
 import { AxiomWebVitals } from "next-axiom";
 import { DM_Sans } from "next/font/google";
@@ -89,7 +88,6 @@ export default function RootLayout({
               </div>
             </div>
             <Toaster richColors={true} />
-            <Analytics />
             <AxiomWebVitals />
           </div>
         </ThemeProvider>
