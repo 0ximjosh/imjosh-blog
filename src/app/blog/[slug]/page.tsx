@@ -18,12 +18,20 @@ function capitalize(s: string) {
 
 export async function generateStaticParams() {
   const filepath = path.join(process.cwd(), "src", "posts");
-  return await fsPromises.readdir(filepath, { withFileTypes: false });
+  const files = await fsPromises.readdir(filepath, { withFileTypes: false });
+  return files
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => ({ slug: file.slice(0, -3) }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   return {
-    title: capitalize(params.slug.replaceAll("-", " ")),
+    title: capitalize(slug.replaceAll("-", " ")),
     description: "An article by Josh",
   };
 }
@@ -39,18 +47,18 @@ const toMarkdown = (md: string) => {
     .processSync(md).value;
 };
 
-export default async function Page({ params }: { params: { slug: string } }) {
-  const filepath = path.join(
-    process.cwd(),
-    "src",
-    "posts",
-    params.slug + ".md",
-  );
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const filepath = path.join(process.cwd(), "src", "posts", slug + ".md");
   const file = await fsPromises.readFile(filepath, "utf8");
   const data = matter(file);
   return (
     <div className="prose dark:prose-invert">
-      <h1 className="mb-0">{capitalize(params.slug.replaceAll("-", " "))}</h1>
+      <h1 className="mb-0">{capitalize(slug.replaceAll("-", " "))}</h1>
       <span>
         Posted{" "}
         {new Date(data.data.posted as string).toLocaleString().split(",")[0]}
